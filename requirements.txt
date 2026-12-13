@@ -6,7 +6,7 @@ chardet==3.0.4
 charset-normalizer==3.3.2
 click==8.1.7
 colorama==0.4.6
-Django==5.2.17
+Django==5.2.20
 django-bleach==0.6.1
 django-honeypot==1.3.0
 django-turnstile==0.1.0
