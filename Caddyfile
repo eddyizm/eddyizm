@@ -25,7 +25,30 @@
   }
 }
 
+# Known bot probes: answer at the edge so they never reach upstream apps.
+# Update this list from the access log when new probe patterns show up.
+(deny_probes) {
+	@probes {
+		path *.php *.php.* /xmlrpc.php /wp-*
+		path /.env* /env*
+		path /.git/* /.svn/* /.hg/*
+		path /terraform.tfstate /.terraform/*
+		path /Dockerfile* /docker-compose.* /.dockerenv
+		path /.github/* /.gitlab-ci.yml /.travis.yml /.circleci/* /Jenkinsfile
+		path *.yaml *.yml
+		path /.aws/* /.ssh/* /.well-known/*
+		# never block ACME HTTP-01 if automatic HTTPS is ever enabled
+		not path /.well-known/acme-challenge/*
+	}
+	handle @probes {
+		respond "Not Found" 404
+	}
+}
+
 eddyizm.com {
+
+        # edge reject: probes never enter Django
+        import deny_probes
 
         log {
         output file /var/log/caddy/eddyizm.com-access.log {
@@ -75,4 +98,18 @@ www.eddyizm.com {
 
 resume.eddyizm.com {  
   redir https://eddyizm.github.io/resume{uri}
+}
+
+list.eddyizm.com {
+	# edge reject: probes never reach the upstream app
+	import deny_probes
+
+	import cors https://list.eddyizm.com
+
+	request_body {
+	max_size 10mb
+	}
+	reverse_proxy http://127.0.0.1:8080
+	import boilerplate
+	tls r1nqbsyfe@mozmail.com
 }
