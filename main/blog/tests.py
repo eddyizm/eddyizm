@@ -1,4 +1,6 @@
-from django.test import TestCase, SimpleTestCase
+from unittest.mock import patch
+
+from django.test import Client, TestCase, SimpleTestCase
 from blog.models import Author, BlogPost, Category
 from django.utils import timezone
 import datetime
@@ -64,3 +66,19 @@ class SearchpageTests(TestCase):
     def test_url_exists_at_correct_location(self):
         response = self.client.get("/search/?q=test")
         self.assertEqual(response.status_code, 200)
+
+
+class ErrorPageTests(SimpleTestCase):
+    def test_404_handler_returns_404_with_cache_header(self):
+        with self.settings(DEBUG=False):
+            response = self.client.get('/this-path-does-not-exist/')
+            self.assertEqual(response.status_code, 404)
+            self.assertEqual(response['Cache-Control'], 'public, max-age=600')
+
+    def test_500_handler_returns_500(self):
+        with self.settings(DEBUG=False), patch(
+            'blog.views.Category.objects.all', side_effect=RuntimeError('boom')
+        ):
+            client = Client(raise_request_exception=False)
+            response = client.get('/')
+            self.assertEqual(response.status_code, 500)

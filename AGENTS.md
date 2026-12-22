@@ -2,17 +2,17 @@
 
 ## Repo layout
 
-- `main/` — Django project root (settings, urls, views, wsgi, manage.py, gunicorn.conf.py)
+- `main/` — Django project root (manage.py, gunicorn.conf.py, .env, .prod.env, db.sqlite3)
 - `main/blog/` — Blog app (models, views, urls, templates, tests, ffe_utils.py)
-- `main/main/` — Django app package (settings.py, urls.py, views.py, wsgi.py, apps.py — if exists)
+- `main/main/` — Django app package (settings.py, urls.py, views.py, wsgi.py)
 - `main/static/` — Static files (CSS, JS, images)
 - `main/media/` — User-uploaded media
-- `main/data/` — Logs (access.log, error.log), DB (db.sqlite3), and other runtime data
+- `data/` — Repo-root runtime data: logs (access.log, error.log), DB (db.sqlite3), quotes_app.sqlite3
 - `main/blog/migrations/` — Database migrations for the blog app
 - `main/.env` — Development env (DEBUG=debug, dev DB path)
 - `main/.prod.env` — Production env (DEBUG=prod, prod DB path)
-- `main/Caddyfile` — Reverse proxy / TLS config for eddyizm.com
-- `main/requirements.txt` — Python dependencies
+- `Caddyfile` — Repo-root reverse proxy / TLS config for eddyizm.com
+- `requirements.txt` — Repo-root Python dependencies
 
 ## Key commands
 
@@ -50,7 +50,7 @@ caddy run --config Caddyfile
 
 ## Environment
 
-- The project loads `.env` at `main/settings.py` via `load_dotenv()`
+- The project loads `main/.env` at `main/main/settings.py` via `load_dotenv()`
 - `DEBUG` is set from `.env` (default: `debug` → `True`) vs `.prod.env` (`prod` → `False`)
 - Key env vars: `SECRET_KEY`, `MAILGUN_KEY`, `FFE_KEY`, `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET`, `ADMIN_URL`, `DB_PATH`, `DB_FILE`, `STATIC_ROOT`, `MEDIA_ROOT`
 - `.env` is a developer-only file — do not commit it; it's in `.gitignore`
@@ -67,7 +67,7 @@ caddy run --config Caddyfile
 
 ## Caddy configuration
 
-- The `Caddyfile` is at `main/Caddyfile`
+- The `Caddyfile` is at the repo root (`./Caddyfile`)
 - Domain: `eddyizm.com` with TLS; `www.eddyizm.com` redirects to main domain
 - Static files served from `/home/eddyizm/static/`
 - Media files served from `/home/eddyizm/media/`
@@ -89,9 +89,9 @@ caddy run --config Caddyfile
 - The `main/blog/` directory is a separate Django app within the same project
 - `manage.py` sets `DJANGO_SETTINGS_MODULE=main.settings` to find the right settings module
 - The `main/` project root is NOT the `main/` package — `manage.py` uses `main.settings` (i.e., `main/main/settings.py` is the settings module)
-- The `main/gunicorn.conf.py` is at `main/main/gunicorn.conf.py`, not at `main/gunicorn.conf.py`
+- `gunicorn.conf.py` is at `main/gunicorn.conf.py` (not `main/main/gunicorn.conf.py`)
 - The `main/.env` has `DEBUG=debug` — the `.prod.env` has `DEBUG=prod`
-- The `main/data/` directory contains `db.sqlite3`, `access.log`, `error.log`, `quotes_app.sqlite3`
+- The repo-root `data/` directory contains `db.sqlite3`, `access.log`, `error.log`, `quotes_app.sqlite3`
 - The `main/static/blog/assets/` directory has `css/`, `js/`, `sass/` subdirectories
 
 ## Build & lint
